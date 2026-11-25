@@ -37,6 +37,8 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (f !== 'assets') fs.rmSync(path.join(OUT, f), { recursive: true, force: true }); // keep generated images
 fs.mkdirSync(path.join(OUT, 'assets', 'brands'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'assets', 'models'), { recursive: true });
+// cache-busting version: changes whenever app code or styles change
+const ASSET_V = require('crypto').createHash('md5').update(css + appJs).digest('hex').slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'assets', 'style.css'), css.trim());
 // charger / RAM facts per model (from the old site), loaded by product pages on demand
 if (fs.existsSync(path.join(__dirname, 'specs.json'))) fs.copyFileSync(path.join(__dirname, 'specs.json'), path.join(OUT, 'assets', 'specs.json'));
@@ -125,12 +127,12 @@ ${keywords ? `<meta name="keywords" content="${esc(keywords)}">\n` : ''}<meta na
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
 <script type="application/ld+json" id="ld-org">${JSON.stringify(ORG)}</script>
 <script type="application/ld+json" id="ld-page">${ld.length ? JSON.stringify(ld.length === 1 ? ld[0] : ld) : ''}</script>
 </head>
 <body>${shell}<script>window.PB_STATIC=true;window.PB_ROUTE=${JSON.stringify(route)};</script>
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>`;
   if (url.endsWith('.html')) fs.writeFileSync(path.join(OUT, url), doc);
@@ -167,6 +169,7 @@ for (const [u, rt, t] of [['/login/', 'login', 'লগইন'], ['/register/', '
   page({ url: u, route: rt, prio: null, robots: 'noindex,nofollow', title: t + ' | LaptopParts BD', desc: 'LaptopParts BD ' + t, body: '<div class="empty" style="padding:60px">লোড হচ্ছে…</div>' });
 
 page({ url: '/finder/', route: 'finder', prio: 0.7, title: 'ল্যাপটপ মডেল ফাইন্ডার: ব্র্যান্ড, সিরিজ, মডেল | LaptopParts BD', desc: `ব্র্যান্ড ও সিরিজ দিয়ে আপনার ল্যাপটপ মডেল খুঁজে সঠিক পার্টস অর্ডার করুন। ${D_COD}`, body: wrap('<a href="/">হোম</a> › মডেল ফাইন্ডার', '<h1>ল্যাপটপ মডেল ফাইন্ডার</h1>') });
+page({ url: '/contact/', route: 'contact', prio: 0.5, title: 'যোগাযোগ ও সাহায্য | LaptopParts BD', desc: 'অর্ডার, ডেলিভারি, ওয়ারেন্টি ও দাম নিয়ে সাধারণ প্রশ্নের উত্তর। কল/WhatsApp: 01974585757', body: wrap('<a href="/">হোম</a> › যোগাযোগ', '<h1>যোগাযোগ ও সাহায্য</h1>') });
 page({ url: '/request/', route: 'request', prio: 0.6, title: 'ল্যাপটপ পার্টস রিকোয়েস্ট ও লেবেল মিলানো | LaptopParts BD', desc: 'যে ল্যাপটপ পার্টস খুঁজছেন জানান, লেবেলের ছবি পাঠিয়ে মিলিয়ে নিন। WhatsApp: 01974585757', body: wrap('<a href="/">হোম</a> › রিকোয়েস্ট', '<h1>পার্টস রিকোয়েস্ট</h1>') });
 page({ url: '/cart/', route: 'cart', prio: null, robots: 'noindex,follow', title: 'কার্ট | LaptopParts BD', desc: 'কার্ট', body: '' });
 

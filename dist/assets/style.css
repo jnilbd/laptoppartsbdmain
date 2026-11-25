@@ -366,3 +366,4 @@ footer a{display:block;padding:3px 0}
 footer a:hover{color:#fff}
 footer .bot{border-top:1px solid #24324b;margin-top:26px;padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
 @media(max-width:800px){footer .cols{grid-template-columns:1fr 1fr}}
+.adslot{max-width:1100px;margin:14px auto;padding:0 12px;min-height:0;text-align:center}.adslot .adlab{display:block;font-size:11px;color:#9aa;margin-bottom:2px}.adslot:empty{display:none}

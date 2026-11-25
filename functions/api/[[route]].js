@@ -398,8 +398,8 @@ export async function onRequest(context) {
         return J({ ok: 1 });
       }
       if (t === 'settings' && method === 'PUT') {
-        const allowed = { din: 'n', dout: 'n', free: 'n', fit: 'n', notice: 's' };
-        const stmts = Object.entries(allowed).filter(([k]) => k in body).map(([k, ty]) => env.DB.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, JSON.stringify(ty === 'n' ? Math.max(0, +body[k] || 0) : clean(body[k], 300))));
+        const allowed = { din: 'n', dout: 'n', free: 'n', fit: 'n', notice: 's', ads_pub: 's', ads_slot: 's', wa_gate: 'b' };
+        const stmts = Object.entries(allowed).filter(([k]) => k in body).map(([k, ty]) => env.DB.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k, JSON.stringify(ty === 'n' ? Math.max(0, +body[k] || 0) : ty === 'b' ? !!body[k] : clean(body[k], 300))));
         if (stmts.length) await env.DB.batch(stmts);
         return J({ ok: 1 });
       }

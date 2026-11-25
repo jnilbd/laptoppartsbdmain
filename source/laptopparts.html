@@ -387,6 +387,7 @@ footer a{display:block;padding:3px 0}
 footer a:hover{color:#fff}
 footer .bot{border-top:1px solid #24324b;margin-top:26px;padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
 @media(max-width:800px){footer .cols{grid-template-columns:1fr 1fr}}
+.adslot{max-width:1100px;margin:14px auto;padding:0 12px;min-height:0;text-align:center}.adslot .adlab{display:block;font-size:11px;color:#9aa;margin-bottom:2px}.adslot:empty{display:none}
 </style>
 </head>
 <body>
@@ -669,13 +670,13 @@ const mailLink=(s,t)=>'mailto:'+MAIL+'?subject='+encodeURIComponent(s)+'&body='+
 let fitPref=false;
 const ST=!!window.PB_STATIC;
 function pathFor(hs){
-  if(hs===''||hs==='home')return '/';if(hs==='brands')return '/brands/';if(hs==='cats')return '/category/';if(hs==='finder')return '/finder/';if(hs==='request')return '/request/';if(hs==='cart')return '/cart/';if(hs==='sell')return '/sell/';if(hs==='az')return '/models/';if(hs==='univ')return '/universal/';if(['login','register','account','admin'].includes(hs))return '/'+hs+'/';if(hs==='help')return '/#help';if(hs==='search')return '#search';
+  if(hs===''||hs==='home')return '/';if(hs==='brands')return '/brands/';if(hs==='cats')return '/category/';if(hs==='finder')return '/finder/';if(hs==='request')return '/request/';if(hs==='contact')return '/contact/';if(hs==='cart')return '/cart/';if(hs==='sell')return '/sell/';if(hs==='az')return '/models/';if(hs==='univ')return '/universal/';if(['login','register','account','admin'].includes(hs))return '/'+hs+'/';if(hs==='help')return '/#help';if(hs==='search')return '#search';
   if(hs.startsWith('brand-'))return '/brands/'+hs.slice(6)+'/';if(hs.startsWith('model-'))return '/'+hs.slice(6)+'/';if(hs.startsWith('cat-'))return '/category/'+hs.slice(4)+'/';
   if(hs.startsWith('item-')){const [a,b]=hs.slice(5).split('--');return '/parts/'+a+'/'+b+'/'}return null}
 function routeFromPath(){const p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/index\.html$/,'');if(!p)return '';const g=p.split('/');
   if(g[0]==='brands'&&g[1])return 'brand-'+(g[1]==='toshiba-dynabook'?'toshiba':g[1]);if(g[0]==='brands')return 'brands';if(g[0]==='category'){if(!g[1])return 'cats';if(g[1]==='ram'||g[1]==='ssd')return 'univ';return 'cat-'+g[1]}
   if(g[0]==='parts'&&g[1]){const ms=resolveSlug(g[1]);if(ms&&ms!==g[1]&&g[2]){try{history.replaceState(null,'','/parts/'+ms+'/'+g[2]+'/')}catch(e){}}return g[2]?'item-'+(ms||g[1])+'--'+g[2]:'model-'+(ms||g[1])}
-  if(['finder','request','cart'].includes(g[0]))return g[0];if(g[0]==='models')return 'az';if(g[0]==='universal')return 'univ';
+  if(['finder','request','cart','contact'].includes(g[0]))return g[0];if(g[0]==='models')return 'az';if(g[0]==='universal')return 'univ';
   if(['sell','login','register','account','admin'].includes(g[0]))return g[0];if(g[1])return 'item-'+g[0]+'--'+g[1];const ms=resolveSlug(g[0]);return 'model-'+(ms||g[0])}
 function go(hs){if(ST&&hs!=='search')location.href=pathFor(hs);else if(location.hash==='#'+hs)route();else location.hash=hs}
 function fixLinks(root){if(!ST)return;(root||document).querySelectorAll('a[href^="#"]').forEach(a=>{const hs=a.getAttribute('href').slice(1);if(hs==='buy')return;const u=pathFor(hs);if(u)a.setAttribute('href',u)})}
@@ -793,7 +794,7 @@ let partFocus=null, lastQ='';
 const saveCart=()=>{store.set('lp_cart',cart);const n=bn(cart.reduce((a,c)=>a+c.q,0));$('#cartN').textContent=n;const n2=document.getElementById('cartN2');if(n2)n2.textContent=n};
 
 /* ===================== API, ACCOUNTS, SETTINGS ===================== */
-let SET={din:70,dout:130,free:5000,fit:300,notice:''};
+let SET={din:70,dout:130,free:5000,fit:300,notice:'',ads_pub:'',ads_slot:'',wa_gate:true};
 let ME=null, OV={};
 const STATUS={pending:'নতুন',confirmed:'কনফার্মড',shipped:'পাঠানো হয়েছে',delivered:'ডেলিভারড',cancelled:'বাতিল'};
 const STCLS={pending:'used',confirmed:'copy',shipped:'copy',delivered:'new',cancelled:'user'};
@@ -1418,15 +1419,54 @@ apple-macbook-air-a2337-m1,battery,used,7650,2,A2389"></textarea><div class="con
      <label>ঢাকার ভেতরে ডেলিভারি (৳)<input name="din" type="number" value="${SET.din}"></label><label>ঢাকার বাইরে ডেলিভারি (৳)<input name="dout" type="number" value="${SET.dout}"></label>
      <label>যত টাকার বেশি অর্ডারে ফ্রি ডেলিভারি (৳)<input name="free" type="number" value="${SET.free}"></label><label>ফিটিং সার্ভিস চার্জ (৳)<input name="fit" type="number" value="${SET.fit}"></label>
      <label class="full">সাইটের উপরে নোটিশ (খালি রাখলে দেখাবে না)<input name="notice" value="${esc(SET.notice||'')}" placeholder="যেমন: ঈদ অফার! সব কিবোর্ডে ১০% ছাড়"></label>
+     <label>Google AdSense Publisher ID<input name="ads_pub" value="${esc(SET.ads_pub||'')}" placeholder="ca-pub-1234567890123456"></label><label>AdSense ডিসপ্লে Ad unit slot (ঐচ্ছিক)<input name="ads_slot" value="${esc(SET.ads_slot||'')}" placeholder="যেমন: 1234567890"></label>
+     <label class="full" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="wa_gate" style="width:auto" ${SET.wa_gate!==false?'checked':''}> WhatsApp বাটনে চাপলে আগে "যোগাযোগ ও সাহায্য" পাতা দেখাবে (প্রশ্নের উত্তর + বিজ্ঞাপন, তারপর WhatsApp)</label>
      <div class="full"><button class="btn red">সেভ করুন</button></div></form>
      <div class="apanel" style="margin-top:16px"><h3>যোগাযোগ তথ্য</h3><p class="amut" style="margin:0">WhatsApp/কল: <b>01974585757</b> · ইমেইল: <b>info@laptoppartsbd.com</b>। এগুলো বদলাতে README ফাইলের নির্দেশনা দেখুন।</p></div>`;
-    $('#sf').onsubmit=async e=>{e.preventDefault();const f=e.target,v={din:+FE(f,'din').value||0,dout:+FE(f,'dout').value||0,free:+FE(f,'free').value||0,fit:+FE(f,'fit').value||0,notice:FE(f,'notice').value.trim()};await api('PUT','/api/admin/settings',v);SET={...SET,...v};showNotice();toast('✓ সেটিংস সেভ হয়েছে')}}
+    $('#sf').onsubmit=async e=>{e.preventDefault();const f=e.target,v={din:+FE(f,'din').value||0,dout:+FE(f,'dout').value||0,free:+FE(f,'free').value||0,fit:+FE(f,'fit').value||0,notice:FE(f,'notice').value.trim(),ads_pub:FE(f,'ads_pub').value.trim(),ads_slot:FE(f,'ads_slot').value.trim(),wa_gate:FE(f,'wa_gate').checked};await api('PUT','/api/admin/settings',v);SET={...SET,...v};showNotice();toast('✓ সেটিংস সেভ হয়েছে')}}
   }catch(x){aerr(x)}
 }
 function confirmBox(msg){try{return window.confirm(msg)}catch(e){return true}}
 function showNotice(){let n=document.getElementById('notice');if(!SET.notice){if(n)n.remove();return}if(!n){n=document.createElement('div');n.id='notice';n.className='notice';document.querySelector('header').before(n)}n.textContent='📢 '+SET.notice}
+/* ===================== ADS (Google AdSense) =====================
+   Publisher ID + optional display slot come from Admin → সাইট সেটিংস (D1 settings: ads_pub, ads_slot).
+   Auto ads choose the best spots on every page; manual units fill .adslot boxes inside content.
+   No ads on cart/checkout/account/admin pages (Google policy + it would cost sales). */
+const NO_AD=/^(cart|login|register|account|admin)/;
+let _adsOn=false;
+function adPub(){const p=String(SET.ads_pub||'').trim();return /^ca-pub-\d{10,20}$/.test(p)?p:''}
+function adsAllowed(){const hs=decodeURIComponent(location.hash.slice(1))||(ST?routeFromPath():'');return !NO_AD.test(hs)&&!document.getElementById('drawer')?.classList.contains('on')}
+function initAds(){const pub=adPub();if(!pub||_adsOn||!adsAllowed())return;_adsOn=true;
+  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+pub;document.head.appendChild(sc);fillAds()}
+function adslot(k){return `<div class="adslot" data-k="${k}"></div>`}
+function fillAds(){const pub=adPub(),slot=String(SET.ads_slot||'').replace(/\D/g,'');if(!pub||!slot||!adsAllowed())return;
+  document.querySelectorAll('.adslot:not([data-done])').forEach(el=>{el.dataset.done=1;el.innerHTML=`<small class="adlab">বিজ্ঞাপন</small><ins class="adsbygoogle" style="display:block" data-ad-client="${pub}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}
+new MutationObserver(()=>{if(_adsOn)fillAds()}).observe(document.documentElement,{childList:true,subtree:true});
+
+/* ===================== WhatsApp → help page first =====================
+   Most WhatsApp questions (price, delivery, warranty, how to order) are answered on /contact/,
+   so the owner gets fewer messages; the WhatsApp button is still one tap away on that page. */
+function viewContact(){
+  const txt=sessionStorage.getItem('wa_pending')||'আসসালামু আলাইকুম, ল্যাপটপ পার্টস সম্পর্কে জানতে চাই।';
+  const qa=[['দাম কত?','প্রতিটা মডেলের পাতায় নতুন, কপি ও ইউজড পার্টসের দাম দেওয়া আছে। উপরের সার্চে মডেল লিখুন।'],['কত দিনে ডেলিভারি?','ঢাকায় ২৪–৪৮ ঘণ্টা, ঢাকার বাইরে ২–৩ দিন। সারা দেশে ক্যাশ অন ডেলিভারি।'],['ওয়ারেন্টি আছে?','নতুন পার্টসে ওয়ারেন্টি, ইউজড পার্টস টেস্ট করে দেওয়া হয়। হাতে পেয়ে চেক করে টাকা দিন।'],['আমার মডেলের পার্টস মিলবে কিনা?','পুরনো পার্টসের লেবেলের ছবি "পার্টস রিকোয়েস্ট" পাতায় জমা দিন, আমরা মিলিয়ে কল করব।'],['কীভাবে অর্ডার করব?','পার্টসের পাতায় "অর্ডার করুন" চাপুন, নাম-ঠিকানা দিন। অর্ডার পেলেই আমরা কল করে কনফার্ম করি।']];
+  app.innerHTML=`<div class="phead"><div class="wrap"><div class="crumb"><a href="#">হোম</a> › যোগাযোগ</div><h1>যোগাযোগ ও সাহায্য</h1><p>বেশিরভাগ প্রশ্নের উত্তর নিচেই আছে — সময় বাঁচাতে আগে একবার দেখে নিন।</p></div></div>
+  <section><div class="wrap">
+   <div class="panel"><h3 style="margin:0 0 10px">⚡ সবচেয়ে দ্রুত অর্ডার</h3><p class="amut" style="margin:0 0 10px">ওয়েবসাইটে অর্ডার করলে লাইনে অপেক্ষা ছাড়াই সাথে সাথে অর্ডার জমা হয়, আমরা কল করে কনফার্ম করি।</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#search">🔎 পার্টস খুঁজে অর্ডার করুন</a><a class="btn" href="#request">📝 পার্টস রিকোয়েস্ট / লেবেল মিলান</a><a class="btn" href="#finder">💻 মডেল ফাইন্ডার</a></div></div>
+   ${adslot('contact-top')}
+   <div class="panel" style="margin-top:16px"><h3 style="margin:0 0 10px">❓ সাধারণ প্রশ্ন</h3>${qa.map(([q,a])=>`<details style="margin:6px 0"><summary style="font-weight:600;cursor:pointer">${q}</summary><p class="amut" style="margin:6px 0 0">${a}</p></details>`).join('')}</div>
+   ${adslot('contact-mid')}
+   <div class="panel" style="margin-top:16px;text-align:center"><h3 style="margin:0 0 6px">এখনো প্রশ্ন আছে?</h3><p class="amut" style="margin:0 0 12px">WhatsApp-এ মেসেজ দিন (সকাল ১০টা – রাত ৯টা উত্তর দেওয়া হয়) অথবা কল করুন।</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn wa" data-direct="1" target="_blank" rel="noopener" href="${'https://wa.me/'+WA+'?text='+encodeURIComponent(txt)}">💬 WhatsApp-এ মেসেজ পাঠান</a><a class="btn" href="tel:+8801974585757">☎ কল করুন</a></div></div>
+  </div></section>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me/'+WA+'"]');if(!a||a.dataset.direct||SET.wa_gate===false)return;
+  if(/^(admin|account)/.test(decodeURIComponent(location.hash.slice(1))))return;
+  e.preventDefault();try{const t=new URL(a.href).searchParams.get('text');if(t)sessionStorage.setItem('wa_pending',t);else sessionStorage.removeItem('wa_pending')}catch(x){}
+  if(ST)location.href='/contact/';else go('contact')},true);
+
 async function reloadCatalog(){
-  try{const c=await api('GET','/api/catalog');IMGS=c.images||{};if(c.tsKey)window.PB_TS_KEY=c.tsKey;SET.online=!!c.online;OV=c.overrides||{};(c.models||[]).forEach(addCustomModel);listings=c.listings||[];SET={...SET,...(c.settings||{})};showNotice()}catch(e){}
+  try{const c=await api('GET','/api/catalog');IMGS=c.images||{};if(c.tsKey)window.PB_TS_KEY=c.tsKey;SET.online=!!c.online;OV=c.overrides||{};(c.models||[]).forEach(addCustomModel);listings=c.listings||[];SET={...SET,...(c.settings||{})};showNotice();initAds()}catch(e){}
 }
 
 function shrinkImage(file,max){return new Promise((res,rej)=>{if(file.size>8e6)return rej(new Error('ফাইল ৮MB এর বেশি'));const fr=new FileReader();fr.onerror=()=>rej(new Error('ফাইল পড়া যায়নি'));fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('ছবি খোলা যায়নি'));im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);let d=c.toDataURL('image/webp',.85);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
@@ -1679,6 +1719,7 @@ function route(){
   else if(hs==='account'){viewAccount();nav='account';setMeta('আমার অ্যাকাউন্ট | '+SITE_NAME,'আমার অর্ডার ও বিজ্ঞাপন')}
   else if(hs==='admin'){viewAdmin();nav='account';setMeta('অ্যাডমিন প্যানেল | '+SITE_NAME,'অ্যাডমিন')}
   else if(hs==='finder'){viewFinder();nav='cats';setMeta('ল্যাপটপ মডেল ফাইন্ডার: ব্র্যান্ড, সিরিজ, মডেল | '+SITE_NAME,'ব্র্যান্ড ও সিরিজ দিয়ে আপনার ল্যাপটপ মডেল খুঁজে সঠিক পার্টস অর্ডার করুন। '+D)}
+  else if(hs==='contact'){viewContact();setMeta('যোগাযোগ ও সাহায্য | '+SITE_NAME,'অর্ডার, ডেলিভারি, ওয়ারেন্টি ও দাম নিয়ে সাধারণ প্রশ্নের উত্তর। '+D)}
   else if(hs==='request'){viewRequest();setMeta('পার্টস রিকোয়েস্ট ও লেবেল মিলানো | '+SITE_NAME,'যে ল্যাপটপ পার্টস খুঁজছেন জানান, লেবেলের ছবি পাঠিয়ে মিলিয়ে নিন। '+D)}
   else if(hs==='cart'){viewHome();setTimeout(openCart,50);nav='home';setMeta('কার্ট | '+SITE_NAME,D)}
   else if(hs==='univ'){viewUniv();nav='cats';setMeta('ইউনিভার্সাল ল্যাপটপ পার্টস: RAM, SSD, অ্যাডাপ্টার দাম | '+SITE_NAME,'ল্যাপটপ RAM (DDR3L/DDR4/DDR5), SSD (SATA/NVMe), HDD, অ্যাডাপ্টার ও ওয়াইফাই কার্ডের দাম বাংলাদেশে। '+D)}
@@ -1690,6 +1731,8 @@ function route(){
   else if(hs.startsWith('item-')){const [a,c]=hs.slice(5).split('--');const m=BY[a],p=PBY[c];viewItem(a,c);if(m&&p){const mn=Math.min(...offers(m,p).map(o=>o.price));setMeta(m.full+' '+p.en+' Price in BD | '+p.bn+' দাম '+tk(mn)+' থেকে','অরিজিনাল '+m.full+' '+p.bn+' ('+p.en+') এর দাম বাংলাদেশে '+tk(mn)+' থেকে শুরু। নতুন, কপি ও ইউজড, ওয়ারেন্টিসহ। '+D,productLD(m,p))}}
   else{viewHome();nav='home'}
   document.querySelectorAll('#bnav [data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===nav));
+  if(!NO_AD.test(hs)&&hs!=='contact'){const top=app.querySelector('.phead,.ihero,.hero');if(top&&!app.querySelector('.adslot[data-k=top]'))top.insertAdjacentHTML('afterend',adslot('top'));
+    const secs=app.querySelectorAll('section');if(secs.length>2)secs[Math.floor(secs.length/2)].insertAdjacentHTML('afterend',adslot('mid'));app.insertAdjacentHTML('beforeend',adslot('bottom'));if(!_adsOn)initAds();else fillAds()}
   fixLinks(app);document.body.classList.toggle('is-admin',hs==='admin');
   if(hs!=='help')window.scrollTo(0,0);
   if(hs!=='search')setTimeout(()=>track('view'),60);
