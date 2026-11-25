@@ -450,7 +450,7 @@ footer .bot{border-top:1px solid #24324b;margin-top:26px;padding-top:16px;displa
     <details><summary>🏷 জনপ্রিয় ব্র্যান্ড</summary><div id="smbrands"></div></details>
     <a href="#sell">➕ ইউজড পার্টস বিক্রি করুন</a>
     <a href="#account">👤 আমার অ্যাকাউন্ট / লগইন</a>
-    <a href="#admin">⚙ অ্যাডমিন প্যানেল</a>
+    <a href="#admin" id="smAdm" style="display:none">⚙ অ্যাডমিন প্যানেল</a>
     <button data-opencart>🛒 আমার কার্ট</button>
     <a href="#help">❓ ওয়ারেন্টি ও ডেলিভারি</a>
   </nav>
@@ -1266,7 +1266,7 @@ function viewRegister(){
 function afterAuth(){updateAcct();toast('✓ স্বাগতম, '+ME.name);go(ME.role==='admin'?'admin':'account')}
 function updateAcct(){const a=document.getElementById('acctLink');if(a){a.textContent=ME?'👤 '+ME.name.split(' ')[0]:'👤 লগইন';a.setAttribute('href',ST?(ME?'/account/':'/login/'):(ME?'#account':'#login'))}
   const b=document.querySelector('#bnav [data-nav=account]');if(b)b.setAttribute('href',ST?(ME?'/account/':'/login/'):(ME?'#account':'#login'));
-  const ad=document.getElementById('admLink');if(ad)ad.style.display=ME&&ME.role==='admin'?'':'none'}
+  const ad=document.getElementById('admLink');if(ad)ad.style.display=ME&&ME.role==='admin'?'':'none';const sa=document.getElementById('smAdm');if(sa)sa.style.display=ME&&ME.role==='admin'?'':'none'}
 async function viewAccount(){
   if(!ME)return go('login');
   app.innerHTML=`<div class="phead"><div class="wrap"><div class="crumb"><a href="#">হোম</a> › আমার অ্যাকাউন্ট</div><h1>আসসালামু আলাইকুম, ${esc(ME.name)}</h1><p>${esc(ME.phone)}${ME.email?' · '+esc(ME.email):''}</p>
