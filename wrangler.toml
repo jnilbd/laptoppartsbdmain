@@ -1,0 +1,16 @@
+# LaptopParts BD — Cloudflare Pages config
+name = "laptopparts"
+pages_build_output_dir = "./dist"
+compatibility_date = "2024-09-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "laptopparts-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ADMIN_EMAILS = "info@laptoppartsbd.com"
+ADMIN_EMAIL = "info@laptoppartsbd.com"
+ADMIN_PHONE = "01974585757"
+# Secrets — set in Cloudflare dashboard (Settings → Variables and Secrets), NOT here:
+#   TURNSTILE_SITE_KEY, TURNSTILE_SECRET, RESEND_API_KEY, MAIL_FROM, SMS_URL

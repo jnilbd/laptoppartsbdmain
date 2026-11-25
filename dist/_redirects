@@ -1,0 +1,13 @@
+# old laptoppartsbd.com (Lovable) URLs → new pages
+/brands/toshiba-dynabook /brands/toshiba/ 301
+/brands/toshiba-dynabook/ /brands/toshiba/ 301
+/parts/:model/ram /universal/ 301
+/parts/:model/ram/ /universal/ 301
+/parts/:model/ssd /universal/ 301
+/parts/:model/ssd/ /universal/ 301
+/laptop/:model /:model/ 301
+/laptop/:model/ /:model/ 301
+/category/ram /universal/ 301
+/category/ram/ /universal/ 301
+/category/ssd /universal/ 301
+/category/ssd/ /universal/ 301

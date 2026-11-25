@@ -1,0 +1,16 @@
+{
+  "name": "laptopparts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LaptopParts BD",
+  "scripts": {
+    "build": "node source/build.js",
+    "dev": "wrangler pages dev dist --d1 DB=laptopparts-db",
+    "db:init": "wrangler d1 execute laptopparts-db --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute laptopparts-db --local --file=schema.sql",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

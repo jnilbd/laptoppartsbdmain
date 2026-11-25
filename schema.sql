@@ -1,0 +1,23 @@
+-- LaptopParts BD — D1 database schema
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, email TEXT DEFAULT '', pw TEXT NOT NULL, role TEXT DEFAULT 'customer', blocked INTEGER DEFAULT 0, created TEXT);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires TEXT);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, user_id INTEGER, name TEXT, phone TEXT, email TEXT, address TEXT, zone INTEGER, fit INTEGER, pay TEXT, items TEXT, subtotal INTEGER, delivery INTEGER, fit_fee INTEGER, total INTEGER, status TEXT DEFAULT 'pending', note TEXT DEFAULT '', paid INTEGER DEFAULT 0, pay_ref TEXT DEFAULT '', courier TEXT DEFAULT '', courier_ref TEXT DEFAULT '', tracking TEXT DEFAULT '', courier_status TEXT DEFAULT '', created TEXT);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
+CREATE TABLE IF NOT EXISTS listings(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, model TEXT, part TEXT, grade TEXT, price INTEGER, area TEXT, name TEXT, phone TEXT, note TEXT, status TEXT DEFAULT 'pending', created TEXT);
+CREATE INDEX IF NOT EXISTS idx_listings_status ON listings(status);
+CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT, part TEXT, name TEXT, phone TEXT, note TEXT, status TEXT DEFAULT 'open', created TEXT);
+CREATE TABLE IF NOT EXISTS overrides(id TEXT PRIMARY KEY, price INTEGER, stock INTEGER, pn TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS models(id INTEGER PRIMARY KEY AUTOINCREMENT, brand TEXT, name TEXT, tier INTEGER, created TEXT);
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS images(k TEXT PRIMARY KEY, data TEXT, v INTEGER);
+CREATE TABLE IF NOT EXISTS visits(id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, sid TEXT, path TEXT, title TEXT, source TEXT, q TEXT, country TEXT, city TEXT, device TEXT, created TEXT);
+CREATE INDEX IF NOT EXISTS idx_visits_created ON visits(created);
+CREATE TABLE IF NOT EXISTS errors(id INTEGER PRIMARY KEY AUTOINCREMENT, msg TEXT, src TEXT, line INTEGER, path TEXT, ua TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS notifs(id INTEGER PRIMARY KEY AUTOINCREMENT, channel TEXT, recipient TEXT, kind TEXT, body TEXT, status TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, ip TEXT, kind TEXT, created TEXT);
+CREATE INDEX IF NOT EXISTS idx_attempts ON attempts(ip,kind,created);
+CREATE TABLE IF NOT EXISTS config(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS fbposts(id INTEGER PRIMARY KEY AUTOINCREMENT, model TEXT, part TEXT, caption TEXT, image TEXT, status TEXT DEFAULT 'queued', fb_id TEXT DEFAULT '', error TEXT DEFAULT '', posted TEXT, created TEXT);

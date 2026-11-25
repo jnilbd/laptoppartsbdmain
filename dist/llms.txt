@@ -1,0 +1,68 @@
+# LaptopParts BD
+
+> LaptopParts BD (https://laptoppartsbd.com) is a Bangladesh-based online shop for laptop spare parts: original, copy/OEM and used (pull-out, graded) parts for 1959+ models of 27 brands. Home delivery to all 64 districts of Bangladesh, cash on delivery, bKash, Nagad and Rocket. Order on the website or by WhatsApp/phone 01974585757 (email info@laptoppartsbd.com).
+
+## How to find a part
+- Product page pattern: https://laptoppartsbd.com/parts/hp-14s/display/ (model + part, prices for every condition)
+- All models A–Z: https://laptoppartsbd.com/models/
+- Part categories: https://laptoppartsbd.com/category/
+- Not listed? Request it: WhatsApp 01974585757
+
+## Brands
+- [HP parts](https://laptoppartsbd.com/brands/hp/): 312 models
+- [Dell parts](https://laptoppartsbd.com/brands/dell/): 390 models
+- [Lenovo parts](https://laptoppartsbd.com/brands/lenovo/): 364 models
+- [Asus parts](https://laptoppartsbd.com/brands/asus/): 189 models
+- [Acer parts](https://laptoppartsbd.com/brands/acer/): 231 models
+- [Apple parts](https://laptoppartsbd.com/brands/apple/): 46 models
+- [MSI parts](https://laptoppartsbd.com/brands/msi/): 91 models
+- [Microsoft parts](https://laptoppartsbd.com/brands/microsoft/): 38 models
+- [Samsung parts](https://laptoppartsbd.com/brands/samsung/): 28 models
+- [LG parts](https://laptoppartsbd.com/brands/lg/): 20 models
+- [Huawei parts](https://laptoppartsbd.com/brands/huawei/): 26 models
+- [Honor parts](https://laptoppartsbd.com/brands/honor/): 11 models
+- [Xiaomi parts](https://laptoppartsbd.com/brands/xiaomi/): 16 models
+- [Google parts](https://laptoppartsbd.com/brands/google/): 3 models
+- [Gigabyte parts](https://laptoppartsbd.com/brands/gigabyte/): 25 models
+- [Razer parts](https://laptoppartsbd.com/brands/razer/): 15 models
+- [Toshiba parts](https://laptoppartsbd.com/brands/toshiba/): 30 models
+- [Sony parts](https://laptoppartsbd.com/brands/sony/): 17 models
+- [Fujitsu parts](https://laptoppartsbd.com/brands/fujitsu/): 38 models
+- [Panasonic parts](https://laptoppartsbd.com/brands/panasonic/): 10 models
+- [Infinix parts](https://laptoppartsbd.com/brands/infinix/): 14 models
+- [Tecno parts](https://laptoppartsbd.com/brands/tecno/): 4 models
+- [Realme parts](https://laptoppartsbd.com/brands/realme/): 4 models
+- [Chuwi parts](https://laptoppartsbd.com/brands/chuwi/): 13 models
+- [Walton parts](https://laptoppartsbd.com/brands/walton/): 9 models
+- [Avita parts](https://laptoppartsbd.com/brands/avita/): 7 models
+- [Toshiba-Dynabook parts](https://laptoppartsbd.com/brands/toshiba-dynabook/): 8 models
+
+## Part categories
+- [Display / LCD / LED Panel (ডিসপ্লে / স্ক্রিন প্যানেল)](https://laptoppartsbd.com/category/display/)
+- [Keyboard (কিবোর্ড)](https://laptoppartsbd.com/category/keyboard/)
+- [Battery (ব্যাটারি)](https://laptoppartsbd.com/category/battery/)
+- [Charger / Power Adapter (চার্জার / অ্যাডাপ্টার)](https://laptoppartsbd.com/category/charger/)
+- [Motherboard / Logic Board (মাদারবোর্ড)](https://laptoppartsbd.com/category/motherboard/)
+- [Hinge Set (হিঞ্জ (কব্জা))](https://laptoppartsbd.com/category/hinges/)
+- [Top Cover / A Panel (টপ কভার (A প্যানেল))](https://laptoppartsbd.com/category/top-cover/)
+- [Bottom Case / D Panel (বটম কেস (D প্যানেল))](https://laptoppartsbd.com/category/bottom-base/)
+- [Palmrest / C Panel (পামরেস্ট (C প্যানেল))](https://laptoppartsbd.com/category/palmrest/)
+- [Touchpad / Trackpad (টাচপ্যাড)](https://laptoppartsbd.com/category/touchpad/)
+- [Cooling Fan / Heatsink (কুলিং ফ্যান)](https://laptoppartsbd.com/category/cooling-fan/)
+- [DC Jack / Charging Port (চার্জিং পোর্ট / DC জ্যাক)](https://laptoppartsbd.com/category/dc-jack/)
+- [USB / IO Board (USB / IO বোর্ড)](https://laptoppartsbd.com/category/ioboard/)
+- [WiFi / Wireless Card (ওয়াইফাই কার্ড)](https://laptoppartsbd.com/category/wifi-card/)
+- [Webcam / Camera (ওয়েবক্যাম)](https://laptoppartsbd.com/category/webcam/)
+- [Speaker Set (স্পিকার)](https://laptoppartsbd.com/category/speaker/)
+- [Display Cable (LVDS / eDP) (ডিসপ্লে কেবল (LVDS/EDP))](https://laptoppartsbd.com/category/lcdcable/)
+- [Screen Bezel / B Panel (স্ক্রিন বেজেল (B প্যানেল))](https://laptoppartsbd.com/category/bezel/)
+
+## Conditions and warranty
+- নতুন · অরিজিনাল: ৬ মাস ওয়ারেন্টি
+- নতুন · কপি / OEM: ৭ দিন রিপ্লেসমেন্ট
+- ইউজড · অরিজিনাল: ৭ দিন চেকিং ওয়ারেন্টি
+
+## Contact
+- WhatsApp / phone: 01974585757
+- Email: info@laptoppartsbd.com
+- Delivery: all 64 districts of Bangladesh; cash on delivery available

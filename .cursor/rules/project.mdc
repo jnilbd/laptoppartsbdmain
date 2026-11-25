@@ -1,0 +1,5 @@
+---
+description: Project guide
+alwaysApply: true
+---
+Follow /AGENTS.md (structure, rules, commands). Edit source/ and functions/, never dist/ by hand.
