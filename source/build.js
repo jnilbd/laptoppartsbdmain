@@ -73,6 +73,8 @@ for (const m of MODELS) {
 if (fs.readdirSync(TMP).length) sh(`cd "${TMP}" && ls *.svg | xargs -P 8 -I{} sh -c 'rsvg-convert -w 1200 "{}" | convert png:- -resize 1000x -quality 70 "${OGD}/$(basename {} .svg).jpg"'`);
 fs.rmSync(TMP, { recursive: true, force: true });
 // share images live in R2 (keeps the Pages deployment under its 20,000-file limit); upload with tools/upload_og.py
+// Google AdSense publisher (also editable in Admin → সাইট সেটিংস; this puts the tag in every page's <head> for Google's site check)
+const ADS_PUB = process.env.ADS_PUB || 'ca-pub-7129731267982735';
 const OG_BASE = process.env.OG_BASE || 'https://media.storemart.com.bd/laptoppartsbd/og';
 const ogOf = m => `${OG_BASE}/${m.slug}.jpg`;
 fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify({
@@ -128,7 +130,7 @@ ${keywords ? `<meta name="keywords" content="${esc(keywords)}">\n` : ''}<meta na
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${ASSET_V}">
-<script type="application/ld+json" id="ld-org">${JSON.stringify(ORG)}</script>
+${ADS_PUB && !/noindex/.test(robots) && !/^(cart|login|register|account|admin)/.test(route) ? `<meta name="google-adsense-account" content="${ADS_PUB}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS_PUB}" crossorigin="anonymous"></script>\n` : ''}<script type="application/ld+json" id="ld-org">${JSON.stringify(ORG)}</script>
 <script type="application/ld+json" id="ld-page">${ld.length ? JSON.stringify(ld.length === 1 ? ld[0] : ld) : ''}</script>
 </head>
 <body>${shell}<script>window.PB_STATIC=true;window.PB_ROUTE=${JSON.stringify(route)};</script>

@@ -1436,7 +1436,7 @@ const NO_AD=/^(cart|login|register|account|admin)/;
 let _adsOn=false;
 function adPub(){const p=String(SET.ads_pub||'').trim();return /^ca-pub-\d{10,20}$/.test(p)?p:''}
 function adsAllowed(){const hs=decodeURIComponent(location.hash.slice(1))||(ST?routeFromPath():'');return !NO_AD.test(hs)&&!document.getElementById('drawer')?.classList.contains('on')}
-function initAds(){const pub=adPub();if(!pub||_adsOn||!adsAllowed())return;_adsOn=true;
+function initAds(){const pub=adPub();if(!pub||_adsOn||!adsAllowed())return;_adsOn=true;if(document.querySelector('script[src*="adsbygoogle.js"]')){fillAds();return}
   const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+pub;document.head.appendChild(sc);fillAds()}
 function adslot(k){return `<div class="adslot" data-k="${k}"></div>`}
 function fillAds(){const pub=adPub(),slot=String(SET.ads_slot||'').replace(/\D/g,'');if(!pub||!slot||!adsAllowed())return;
