@@ -6,7 +6,7 @@ compatibility_date = "2024-09-23"
 [[d1_databases]]
 binding = "DB"
 database_name = "laptopparts-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "b7cfc32d-089b-4b96-932d-2d5d41a09b5f"
 
 [vars]
 ADMIN_EMAILS = "info@laptoppartsbd.com"
