@@ -140,6 +140,8 @@ async function fbPost(env, cf, row) {
 }
 const parseOrder = o => ({ ...o, items: (() => { try { return JSON.parse(o.items) } catch { return [] } })() });
 
+const PAYHUB_API = 'https://payhub.jnilbd.workers.dev';
+
 export async function onRequest(context) {
   const { request: req, env, params, waitUntil } = context;
   const url = new URL(req.url), method = req.method, seg = [].concat(params.route || []), r = seg.join('/');
@@ -147,7 +149,7 @@ export async function onRequest(context) {
   try {
     if (!env.DB) return E('ডাটাবেস (D1) যুক্ত করা হয়নি। README দেখুন।', 500);
     // CSRF guard: mutating requests must be JSON from this origin
-    const external = r.startsWith('pay/return') || r === 'pay/ipn' || r === 'cron';
+    const external = r.startsWith('pay/return') || r === 'pay/ipn' || r === 'cron' || r.startsWith('payhub/');
     if (!external && method !== 'GET' && method !== 'HEAD') {
       const origin = req.headers.get('Origin');
       if (origin && new URL(origin).host !== url.host) return E('অনুমতি নেই', 403);
@@ -276,6 +278,34 @@ export async function onRequest(context) {
     }
 
     // ---------- SSLCommerz payment ----------
+    // ---------- PayHub (bKash/Nagad/Rocket/Upay/bank straight to the owner's own accounts) ----------
+    if (r === 'pay/init' && method === 'POST' && env.PAYHUB_KEY) {
+      const o = await one(env, 'SELECT * FROM orders WHERE code=?', clean(body.code, 20));
+      if (!o || o.paid) return E('অর্ডার পাওয়া যায়নি বা আগেই পরিশোধিত');
+      const res = await fetch(PAYHUB_API + '/v1/payments', { method: 'POST', headers: { Authorization: 'Bearer ' + env.PAYHUB_KEY, 'Content-Type': 'application/json', 'Idempotency-Key': `${o.code}-${o.total}-${Math.floor(Date.now() / 1500000)}` },
+        body: JSON.stringify({ amount: o.total, order_id: o.code, description: 'LaptopParts BD অর্ডার #' + o.code, success_url: url.origin + '/api/payhub/return', cancel_url: url.origin + '/account/?payfail=' + encodeURIComponent(o.code),
+          customer: { name: o.name, phone: o.phone, email: o.email || '', address: (o.address || '').slice(0, 200) } }) }).then(x => x.json()).catch(() => ({}));
+      if (!res.checkout_url) return E('অনলাইন পেমেন্ট শুরু করা যায়নি' + (res.error ? ': ' + res.error : ''));
+      return J({ url: res.checkout_url });
+    }
+    if (r === 'payhub/return' || r === 'payhub/webhook') {
+      const pid = r === 'payhub/return' ? url.searchParams.get('payment_id') || '' : ((await req.json().catch(() => ({}))).data || {}).id || '';
+      let p = null;
+      if (/^pay_[A-Za-z0-9]{10,40}$/.test(pid) && env.PAYHUB_KEY) {
+        p = await fetch(PAYHUB_API + '/v1/payments/' + pid, { headers: { Authorization: 'Bearer ' + env.PAYHUB_KEY } }).then(x => x.json()).catch(() => null);
+        if (p && p.status === 'paid') {
+          const o = await one(env, 'SELECT * FROM orders WHERE code=?', clean(p.order_id, 20));
+          if (o && !o.paid && Math.round(+p.amount) >= o.total) {
+            const ref = [p.method, String(p.transaction_id || '').replace(/^[a-z]+:/, '')].filter(Boolean).join(' ') + ' · ' + p.id;
+            await run(env, "UPDATE orders SET paid=1, pay_ref=?, pay='Online', note=TRIM(note || ' ' || ?), status=CASE WHEN status='pending' THEN 'confirmed' ELSE status END WHERE id=?", ref.slice(0, 80), '✅ অনলাইন পেমেন্ট ৳' + p.amount + ' (' + ref + ')', o.id);
+            waitUntil(notify(env, 'paid', o));
+          }
+        }
+      }
+      if (r === 'payhub/webhook') return J({ ok: true });
+      return Response.redirect(p && p.receipt_url ? p.receipt_url : url.origin + '/account/', 303);
+    }
+
     if (r === 'pay/init' && method === 'POST') {
       const cf = await getConf(env);
       if (!(cf.ssl_enabled && cf.ssl_store_id && cf.ssl_store_pass)) return E('অনলাইন পেমেন্ট চালু নেই');
