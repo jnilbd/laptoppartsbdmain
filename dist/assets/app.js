@@ -303,13 +303,14 @@ for(const [b,o] of Object.entries(RAW)){
 }
 const PBY=Object.fromEntries(PARTS.map(p=>[p.k,p]));
 const F1=[.4,.6,1,1.7,3],F0=[.6,.8,1,1.3,1.8];
+const PRICE_MULT=2; /* সব অটো দাম এই গুণক দিয়ে গুণ হয় */
 function offersRaw(m,p){
   return COND.filter(c=>!(p.nc&&c.k==='nc')).map(c=>{
     const seed=h(m.slug+p.k+c.k);
     let pr=p.b*(p.s?F1:F0)[m.tier-1]*c.m*(m.brand==='Apple'?1.25:1)*(.92+(seed%17)/100);
     const grade=c.k==='us'?(seed%3?'A':'B'):'';
     if(grade==='B')pr*=.85;
-    pr=Math.max(80,Math.round(pr/10)*10);
+    pr=Math.max(80,Math.round(pr/10)*10)*PRICE_MULT;
     const mrp=Math.round(pr*1.18/10)*10;
     return {id:m.slug+'|'+p.k+'|'+c.k,c,price:pr,mrp,stock:seed%11,seller:SELLERS[(seed>>>3)%SELLERS.length],grade};
   });
@@ -451,7 +452,7 @@ function tsRender(root){if(!window.PB_TS_KEY)return;const go2=()=>root.querySele
   if(window.turnstile)go2();else if(!document.getElementById('ts-js')){const s=document.createElement('script');s.id='ts-js';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=go2;document.head.appendChild(s)}else setTimeout(()=>tsRender(root),400)}
 const tsToken=f=>{const i=f.querySelector('[name="cf-turnstile-response"]');return i?i.value:''};
 
-function univAll(){const out=[];UNIV.forEach(g=>g.items.forEach(([n,pn,pu])=>{const sl=slug(n);out.push({g:g.g,i:g.i,name:n,slug:sl,new:pn,used:pu})}));return out}
+function univAll(){const out=[];UNIV.forEach(g=>g.items.forEach(([n,pn,pu])=>{const sl=slug(n);out.push({g:g.g,i:g.i,name:n,slug:sl,new:pn*PRICE_MULT,used:pu?pu*PRICE_MULT:pu})}));return out}
 const UNIV_ITEMS=univAll();
 function univOffers(u){const o=[{id:'univ-'+u.slug+'|u|no',c:COND[0],price:u.new,mrp:Math.round(u.new*1.15/10)*10,stock:3+(h(u.slug)%9),seller:SELLERS[h(u.slug)%SELLERS.length],grade:''}];
   if(u.used)o.push({id:'univ-'+u.slug+'|u|us',c:COND[2],price:u.used,mrp:Math.round(u.used*1.15/10)*10,stock:1+(h(u.slug+'u')%5),seller:SELLERS[(h(u.slug)>>>3)%SELLERS.length],grade:'A'});
