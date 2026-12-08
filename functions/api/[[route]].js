@@ -267,6 +267,8 @@ export async function onRequest(context) {
       const ua = req.headers.get('User-Agent') || '';
       if (/bot|crawl|spider|slurp|preview|headless/i.test(ua)) return J({ ok: 1 });
       const cf = req.cf || {};
+      // চীনের (Zhengzhou ইত্যাদি) স্ক্র্যাপার বট: প্রতি হিটে নতুন sid, ১টা করে পেজ। আসল ক্রেতা নয়, তাই গোনা হয় না।
+      if (cf.country === 'CN' || (cf.botManagement && cf.botManagement.verifiedBot)) return J({ ok: 1 });
       await run(env, 'INSERT INTO visits(type,sid,path,title,source,q,country,city,device,created) VALUES(?,?,?,?,?,?,?,?,?,?)', clean(body.type, 10), clean(body.sid, 20), clean(body.path, 200), clean(body.title, 120), clean(body.source, 60), clean(body.q, 120), cf.country || '', cf.city || '', /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop', now());
       if (Math.random() < 0.01) waitUntil(run(env, 'DELETE FROM visits WHERE created<?', new Date(Date.now() - 180 * 864e5).toISOString()));
       return J({ ok: 1 });
@@ -375,7 +377,7 @@ export async function onRequest(context) {
           q('SELECT COUNT(*) c FROM orders'), q("SELECT COUNT(*) c FROM orders WHERE status='pending'"), q('SELECT COUNT(*) c FROM orders WHERE created LIKE ?', today + '%'),
           q("SELECT COALESCE(SUM(total),0) c FROM orders WHERE status='delivered'"), q("SELECT COALESCE(SUM(total),0) c FROM orders WHERE status NOT IN ('delivered','cancelled')"),
           q("SELECT COUNT(*) c FROM listings WHERE status='pending'"), q("SELECT COUNT(*) c FROM requests WHERE status='open'"), q('SELECT COUNT(*) c FROM users'),
-          q("SELECT COUNT(*) c FROM visits WHERE type='view' AND created LIKE ?", today + '%'), q('SELECT COUNT(*) c FROM errors')]);
+          q("SELECT COUNT(*) c FROM visits WHERE type='view' AND country<>'CN' AND created LIKE ?", today + '%'), q('SELECT COUNT(*) c FROM errors')]);
         return J({ orders: o.c, pending: p.c, today: td.c, revenue: rev.c, pipeline: pipe.c, listingsPending: lp.c, requestsOpen: ro.c, users: us.c, visitsToday: vt.c, errors: er.c });
       }
       if (t === 'orders' && method === 'GET') {
@@ -435,12 +437,12 @@ export async function onRequest(context) {
       }
       if (t === 'visits') {
         const days = Math.min(365, Math.max(1, +url.searchParams.get('days') || 7)), since = new Date(Date.now() - days * 864e5).toISOString();
-        const top = async (col, where = "type='view'", n = 10) => (await all(env, `SELECT ${col} k, COUNT(*) c FROM visits WHERE created>? AND ${where} AND ${col}<>'' GROUP BY k ORDER BY c DESC LIMIT ${n}`, since)).map(x => [x.k, x.c]);
+        const top = async (col, where = "type='view'", n = 10) => (await all(env, `SELECT ${col} k, COUNT(*) c FROM visits WHERE created>? AND country<>'CN' AND ${where} AND ${col}<>'' GROUP BY k ORDER BY c DESC LIMIT ${n}`, since)).map(x => [x.k, x.c]);
         const [tot, dd, pages, sources, countries, cities, devices, searches, recent] = await Promise.all([
-          one(env, "SELECT SUM(type='view') pv, COUNT(DISTINCT sid) u FROM visits WHERE created>?", since),
-          all(env, "SELECT substr(created,1,10) d, SUM(type='view') pv, COUNT(DISTINCT sid) u FROM visits WHERE created>? GROUP BY d ORDER BY d", since),
+          one(env, "SELECT SUM(type='view') pv, COUNT(DISTINCT sid) u FROM visits WHERE created>? AND country<>'CN'", since),
+          all(env, "SELECT substr(created,1,10) d, SUM(type='view') pv, COUNT(DISTINCT sid) u FROM visits WHERE created>? AND country<>'CN' GROUP BY d ORDER BY d", since),
           top('path'), top('source'), top('country', '1=1'), top('city', '1=1'), top('device', '1=1'), top('q', "type='search'", 15),
-          all(env, 'SELECT * FROM visits ORDER BY id DESC LIMIT 40')]);
+          all(env, "SELECT * FROM visits WHERE country<>'CN' ORDER BY id DESC LIMIT 40")]);
         return J({ pageviews: tot?.pv || 0, visitors: tot?.u || 0, days: dd.map(x => [x.d, x.pv, x.u]), pages, sources, countries, cities, devices, searches, recent });
       }
       if (t === 'integrations' && method === 'GET') {
