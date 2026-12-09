@@ -199,13 +199,13 @@ const mailLink=(s,t)=>'mailto:'+MAIL+'?subject='+encodeURIComponent(s)+'&body='+
 let fitPref=false;
 const ST=!!window.PB_STATIC;
 function pathFor(hs){
-  if(hs===''||hs==='home')return '/';if(hs==='brands')return '/brands/';if(hs==='cats')return '/category/';if(hs==='finder')return '/finder/';if(hs==='request')return '/request/';if(hs==='contact')return '/contact/';if(hs==='cart')return '/cart/';if(hs==='sell')return '/sell/';if(hs==='az')return '/models/';if(hs==='univ')return '/universal/';if(['login','register','account','admin'].includes(hs))return '/'+hs+'/';if(hs==='help')return '/#help';if(hs==='search')return '#search';
+  if(hs===''||hs==='home')return '/';if(hs==='brands')return '/brands/';if(hs==='cats')return '/category/';if(hs==='finder')return '/finder/';if(hs==='request')return '/request/';if(hs==='contact')return '/contact/';if(hs.startsWith('info-'))return '/'+hs.slice(5)+'/';if(hs==='cart')return '/cart/';if(hs==='sell')return '/sell/';if(hs==='az')return '/models/';if(hs==='univ')return '/universal/';if(['login','register','account','admin'].includes(hs))return '/'+hs+'/';if(hs==='help')return '/#help';if(hs==='search')return '#search';
   if(hs.startsWith('brand-'))return '/brands/'+hs.slice(6)+'/';if(hs.startsWith('model-'))return '/'+hs.slice(6)+'/';if(hs.startsWith('cat-'))return '/category/'+hs.slice(4)+'/';
   if(hs.startsWith('item-')){const [a,b]=hs.slice(5).split('--');return '/parts/'+a+'/'+b+'/'}return null}
 function routeFromPath(){const p=location.pathname.replace(/^\/+|\/+$/g,'').replace(/index\.html$/,'');if(!p)return '';const g=p.split('/');
   if(g[0]==='brands'&&g[1])return 'brand-'+(g[1]==='toshiba-dynabook'?'toshiba':g[1]);if(g[0]==='brands')return 'brands';if(g[0]==='category'){if(!g[1])return 'cats';if(g[1]==='ram'||g[1]==='ssd')return 'univ';return 'cat-'+g[1]}
   if(g[0]==='parts'&&g[1]){const ms=resolveSlug(g[1]);if(ms&&ms!==g[1]&&g[2]){try{history.replaceState(null,'','/parts/'+ms+'/'+g[2]+'/')}catch(e){}}return g[2]?'item-'+(ms||g[1])+'--'+g[2]:'model-'+(ms||g[1])}
-  if(['finder','request','cart','contact'].includes(g[0]))return g[0];if(g[0]==='models')return 'az';if(g[0]==='universal')return 'univ';
+  if(['finder','request','cart','contact'].includes(g[0]))return g[0];if(['about','privacy-policy','terms','return-policy'].includes(g[0]))return 'info-'+g[0];if(g[0]==='models')return 'az';if(g[0]==='universal')return 'univ';
   if(['sell','login','register','account','admin'].includes(g[0]))return g[0];if(g[1])return 'item-'+g[0]+'--'+g[1];const ms=resolveSlug(g[0]);return 'model-'+(ms||g[0])}
 function go(hs){if(ST&&hs!=='search')location.href=pathFor(hs);else if(location.hash==='#'+hs)route();else location.hash=hs}
 function fixLinks(root){if(!ST)return;(root||document).querySelectorAll('a[href^="#"]').forEach(a=>{const hs=a.getAttribute('href').slice(1);if(hs==='buy')return;const u=pathFor(hs);if(u)a.setAttribute('href',u)})}
@@ -1259,6 +1259,7 @@ function route(){
   else if(hs.startsWith('model-')){const m=BY[hs.slice(6)];viewModel(hs.slice(6));if(m)setMeta(m.full+' পার্টস দাম: ডিসপ্লে, কিবোর্ড, ব্যাটারি | '+SITE_NAME,m.full+' এর সব পার্টস: ডিসপ্লে, কিবোর্ড, ব্যাটারি, হিঞ্জ, ফ্যান, চার্জার। অরিজিনাল, কপি ও ইউজড। '+D)}
   else if(hs.startsWith('cat-')){const p=PBY[hs.slice(4)];viewCat(hs.slice(4));nav='cats';if(p)setMeta('ল্যাপটপ '+p.bn+' দাম বাংলাদেশে ('+p.en+') | '+SITE_NAME,'সব মডেলের ল্যাপটপ '+p.bn+' ('+p.en+'): অরিজিনাল, কপি ও ইউজড। '+D)}
   else if(hs.startsWith('item-')){const [a,c]=hs.slice(5).split('--');const m=BY[a],p=PBY[c];viewItem(a,c);if(m&&p){const mn=Math.min(...offers(m,p).map(o=>o.price));setMeta(m.full+' '+p.en+' Price in BD | '+p.bn+' দাম '+tk(mn)+' থেকে','অরিজিনাল '+m.full+' '+p.bn+' ('+p.en+') এর দাম বাংলাদেশে '+tk(mn)+' থেকে শুরু। নতুন, কপি ও ইউজড, ওয়ারেন্টিসহ। '+D,productLD(m,p))}}
+  else if(hs.startsWith('info-')){if(!ST||!app.querySelector('.info-page'))location.href=pathFor(hs);nav=''}
   else{viewHome();nav='home'}
   document.querySelectorAll('#bnav [data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===nav));
   if(!NO_AD.test(hs)&&hs!=='contact'){const top=app.querySelector('.phead,.ihero,.hero');if(top&&!app.querySelector('.adslot[data-k=top]'))top.insertAdjacentHTML('afterend',adslot('top'));
